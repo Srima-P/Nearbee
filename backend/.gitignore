@@ -1,2 +1,26 @@
-.env
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
 .venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Node modules
+node_modules/
+
+# Build files
+dist/
+
+# Testing
+.pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
