@@ -16,6 +16,8 @@ from db import engine
 load_dotenv()
 JWT_SECRET = os.environ["JWT_SECRET"]
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
+# Off for now: new accounts are verified immediately. Set to "true" once real email sending exists.
+REQUIRE_EMAIL_VERIFICATION = os.getenv("REQUIRE_EMAIL_VERIFICATION", "false").lower() == "true"
 TOKEN_HOURS = 12
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -78,7 +80,7 @@ def read_link_token(token: str, purpose: str) -> dict:
 
 
 def send_email(to: str, subject: str, body: str):
-    # Development only: print instead of sending. Replace with SMTP at deployment.
+    # Development only: print instead of sending. Replace with a real email service later.
     print(f"\n--- EMAIL to {to} ---\nSubject: {subject}\n{body}\n---------------------\n")
 
 
@@ -129,8 +131,8 @@ def register(data: RegisterRequest):
         with engine.begin() as conn:
             user_id = conn.execute(
                 text(
-                    "INSERT INTO users (full_name, email, phone, password_hash, role) "
-                    "VALUES (:name, :email, :phone, :hash, :role) RETURNING id"
+                    "INSERT INTO users (full_name, email, phone, password_hash, role, is_verified) "
+                    "VALUES (:name, :email, :phone, :hash, :role, :verified) RETURNING id"
                 ),
                 {
                     "name": data.full_name,
@@ -138,13 +140,16 @@ def register(data: RegisterRequest):
                     "phone": data.phone,
                     "hash": hash_password(data.password),
                     "role": data.role,
+                    "verified": not REQUIRE_EMAIL_VERIFICATION,
                 },
             ).scalar_one()
     except IntegrityError:
         raise HTTPException(status_code=409, detail="An account with this email already exists")
 
-    send_verification(user_id, data.email.lower())
-    return {"message": "Account created. Check your email to verify it"}
+    if REQUIRE_EMAIL_VERIFICATION:
+        send_verification(user_id, data.email.lower())
+        return {"message": "Account created. Check your email to verify it"}
+    return {"message": "Account created. You can log in now"}
 
 
 @router.post("/verify")
@@ -175,7 +180,7 @@ def login(data: LoginRequest):
         raise HTTPException(status_code=401, detail="Incorrect email or password")
     if user["is_suspended"]:
         raise HTTPException(status_code=403, detail="This account is suspended")
-    if not user["is_verified"]:
+    if REQUIRE_EMAIL_VERIFICATION and not user["is_verified"]:
         send_verification(user["id"], user["email"])
         raise HTTPException(status_code=403, detail="Verify your email first. We sent a new link")
 
