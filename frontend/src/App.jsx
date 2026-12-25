@@ -12,11 +12,15 @@ import { ForgotPassword, ResetPassword, VerifyEmail } from './pages/auth/Account
 import { MyBusinesses, OwnerOverview } from './pages/owner/OwnerPages'
 import { AddBusiness, ManageBusiness, OwnerReviews } from './pages/owner/OwnerBusinessPages'
 import Notifications from './pages/common/Notifications'
+import {
+  AdminBusinesses, AdminCategories, AdminFeatured, AdminOverview, AdminReviews, AdminUsers, AdminVerifications,
+} from './pages/admin/AdminPages'
+import { CustomerOverview, Favourites, MyReviews, Profile } from './pages/customer/CustomerPages'
 
 const Soon = () => (
   <div className="mx-auto max-w-xl px-5 py-24 text-center">
-    <h1 className="mb-3 text-3xl font-extrabold">Coming soon</h1>
-    <p className="mb-6 text-slate-600">This section is not available yet.</p>
+    <h1 className="mb-3 text-3xl font-extrabold">Page not found</h1>
+    <p className="mb-6 text-slate-600">We couldn't find that page.</p>
     <Link to="/" className="btn">Back to home</Link>
   </div>
 )
@@ -57,13 +61,24 @@ export default function App() {
 
       <Route element={<ProtectedRoute role="customer" />}>
         <Route element={<DashboardLayout />}>
+          <Route path="/customer/dashboard" element={<CustomerOverview />} />
+          <Route path="/customer/favourites" element={<Favourites />} />
+          <Route path="/customer/reviews" element={<MyReviews />} />
           <Route path="/customer/notifications" element={<Notifications />} />
+          <Route path="/customer/profile" element={<Profile />} />
           <Route path="/customer/*" element={<Soon />} />
         </Route>
       </Route>
 
       <Route element={<ProtectedRoute role="admin" />}>
         <Route element={<DashboardLayout />}>
+          <Route path="/admin/dashboard" element={<AdminOverview />} />
+          <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/businesses" element={<AdminBusinesses />} />
+          <Route path="/admin/verifications" element={<AdminVerifications />} />
+          <Route path="/admin/categories" element={<AdminCategories />} />
+          <Route path="/admin/reviews" element={<AdminReviews />} />
+          <Route path="/admin/featured" element={<AdminFeatured />} />
           <Route path="/admin/*" element={<Soon />} />
         </Route>
       </Route>

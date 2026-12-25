@@ -2,7 +2,7 @@ import { createContext, useContext, useState } from 'react'
 
 const AuthContext = createContext(null)
 
-export const homeFor = (role) => (role === 'owner' ? '/owner' : role === 'admin' ? '/admin' : '/')
+export const homeFor = (role) => `/${role}/dashboard`
 
 const clear = () =>
   ['token', 'user'].forEach((k) => {

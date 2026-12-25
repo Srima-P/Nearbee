@@ -51,7 +51,7 @@ export default function BusinessDetails() {
       let rid = mine?.id
       if (rid) await api.put(`/reviews/${rid}`, form)
       else rid = (await api.post(`/businesses/${id}/reviews`, form)).data.id
-      const saved = { id: rid, ...form }
+      const saved = { id: rid, ...form, business: b.name }
       localStorage.setItem(key, JSON.stringify(saved))
       setMine(saved)
       toast.success('Review saved')
